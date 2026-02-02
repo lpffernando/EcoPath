@@ -1,0 +1,18 @@
+# Data & Output
+data/
+output/
+old/
+*.zip
+*.tif
+*.tiff
+*.geojson
+*.png
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+
+# IDE
+.idea/
+.vscode/

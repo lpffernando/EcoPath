@@ -1,0 +1,9 @@
+{
+    "project_id": "quick_demo_tuned",
+    "min_area": 20000000,
+    "connect_neighbors": 3,
+    "pairs_only": true,
+    "max_cost": 50000,
+    "mspa_edge_width": 30,
+    "limit_pairs": 2000
+}

@@ -1,0 +1,11 @@
+{
+    "project_id": "demo_small",
+    "min_area": 1000,
+    "connect_neighbors": 3,
+    "pairs_only": true,
+    "max_cost": 50000,
+    "mspa_edge_width": 30,
+    "limit_pairs": 50,
+    "landuse_path": "data/raw/landuse_small.tif",
+    "resistance_path": "data/raw/resistance_small.tif"
+}
