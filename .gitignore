@@ -1,5 +1,4 @@
 # Data & Output
-data/
 output/
 old/
 *.zip
@@ -7,6 +6,7 @@ old/
 *.tiff
 *.geojson
 *.png
+data/
 
 # Python
 __pycache__/
@@ -16,3 +16,7 @@ __pycache__/
 # IDE
 .idea/
 .vscode/
+
+# Project Specific
+tests/
+plan/
