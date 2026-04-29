@@ -1,6 +1,9 @@
 {
     "project_id": "quick_demo_tuned",
-    "min_area": 20000000,
+    "min_area": 1647170,
+    "mspa_params": {
+        "foreground_values": [20, 30, 40, 80, 10]
+    },
     "connect_neighbors": 3,
     "pairs_only": true,
     "max_cost": 50000,

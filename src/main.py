@@ -11,6 +11,7 @@ import geopandas as gpd
 sys.path.append(os.path.join(os.path.dirname(__file__)))
 
 from utils import geo_io
+from utils.geo_units import estimate_raster_pixel_area_m2
 from modules import mspa_source
 from modules import resistance
 from modules import network
@@ -37,6 +38,7 @@ def run_ecopath_pipeline(config: dict):
     
     print(f"Loading Raster Data from {landuse_path}...")
     landuse_arr, transform, crs, nodata = geo_io.load_raster(landuse_path)
+    pixel_area_m2 = estimate_raster_pixel_area_m2(transform, crs, landuse_arr.shape[0])
     
     # 2. MSPA / Core Area Extraction
     print("Extracting Core Areas...")
@@ -54,7 +56,8 @@ def run_ecopath_pipeline(config: dict):
         resolution=30.0, # Should read from transform
         foreground_codes=foreground,
         edge_width_meters=edge_width,
-        min_area_m2=min_area
+        min_area_m2=min_area,
+        pixel_area_m2=pixel_area_m2,
     )
     
     # Add 'selected' column (all extracted are selected by definition of min_area, 

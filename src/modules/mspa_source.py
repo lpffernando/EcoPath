@@ -11,7 +11,8 @@ def extract_core_areas(
     resolution: float,
     foreground_codes: List[int],
     edge_width_meters: float,
-    min_area_m2: float = 0.0
+    min_area_m2: float = 0.0,
+    pixel_area_m2: float = None,
 ) -> Tuple[np.ndarray, gpd.GeoDataFrame]:
     """
     Extract Core Areas using Morphological Erosion (MSPA logic simplification).
@@ -52,7 +53,7 @@ def extract_core_areas(
     # np.bincount gives pixel count per label
     if num_features > 0:
         sizes = np.bincount(labeled_array.ravel())
-        pixel_area = resolution * resolution
+        pixel_area = pixel_area_m2 if pixel_area_m2 is not None else resolution * resolution
         
         # Mask labels smaller than min_area
         # sizes[0] is background (label 0), ignore
@@ -66,20 +67,27 @@ def extract_core_areas(
 
     # 4. Vectorize for output
     # rasterio.features.shapes returns a generator of (geojson_geometry, value)
-    # We only want value=1
+    # Vectorize the original 8-connected labels so output sources match the
+    # same connectivity and area units used by the min_area filter.
     mask = clean_core == 1
     if not np.any(mask):
         return clean_core, gpd.GeoDataFrame(columns=['geometry', 'area'], crs=None)
 
-    shapes_gen = shapes(clean_core.astype(np.int16), mask=mask, transform=transform)
+    shapes_gen = shapes(
+        labeled_array.astype(np.int32),
+        mask=mask,
+        transform=transform,
+        connectivity=8
+    )
     
     geoms = []
     areas = []
     for geom_dict, val in shapes_gen:
-        if val == 1:
+        label_id = int(val)
+        if label_id > 0 and mask_sizes[label_id]:
             geom = shape(geom_dict)
             geoms.append(geom)
-            areas.append(geom.area) # This area is in CRS units (usually meters for projected)
+            areas.append(float(sizes[label_id] * pixel_area))
             
     gdf = gpd.GeoDataFrame({'geometry': geoms, 'area': areas}, crs=None) 
     # CRS should be assigned by caller using the raster's CRS
